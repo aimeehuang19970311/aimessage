@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI 星際神諭 · Aurum Oracle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* 全局樣式 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2b4f 0%, #050712 45%, #000000 100%);
+      color: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 星點背景 */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 80% 70%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 10% 80%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1.5px 1.5px at 90% 20%, rgba(255,255,255,0.3), transparent);
+      opacity: 0.45;
+      animation: twinkle 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes twinkle {
+      0%   { opacity: 0.25; transform: translateY(0px); }
+      100% { opacity: 0.55; transform: translateY(-10px); }
+    }
+
+    /* 主容器 */
+    .oracle-container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      width: 90%;
+      padding: 24px 20px 28px;
+      border-radius: 24px;
+      background: radial-gradient(circle at top, rgba(124, 77, 255, 0.35), transparent 60%),
+                  rgba(10, 10, 22, 0.94);
+      border: 1px solid rgba(140, 120, 255, 0.6);
+      box-shadow:
+        0 0 25px rgba(162, 124, 255, 0.45),
+        0 0 80px rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(18px);
+    }
+
+    .oracle-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .oracle-title {
+      font-size: 1.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f8f4ff;
+      text-shadow: 0 0 12px rgba(180, 151, 255, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .oracle-subtitle {
+      font-size: 0.85rem;
+      color: #c3b8ff;
+      opacity: 0.9;
+    }
+
+    .oracle-divider {
+      margin: 14px auto 18px;
+      width: 70%;
+      height: 1px;
+      background: linear-gradient(to right,
+        transparent,
+        rgba(205, 173, 255, 0.9),
+        transparent
+      );
+    }
+
+    /* 類型標籤列 */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(38, 28, 80, 0.85);
+      border: 1px solid rgba(188, 164, 255, 0.7);
+      color: #e5ddff;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #ffd86b, #ff7b5f);
+      box-shadow: 0 0 8px rgba(255, 215, 140, 0.9);
+    }
+
+    /* 結果卡片 */
+    .result-card {
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, rgba(255, 215, 128, 0.13), transparent 55%),
+                  rgba(9, 9, 20, 0.95);
+      border: 1px solid rgba(199, 174, 255, 0.6);
+      padding: 14px 14px 16px;
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-type {
+      font-size: 0.78rem;
+      color: #d9cfff;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .result-type span {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 192, 255, 0.9);
+      background: rgba(42, 28, 78, 0.9);
+      color: #f4ebff;
+    }
+
+    .result-title {
+      font-size: 1.02rem;
+      color: #ffe9b8;
+      margin-bottom: 8px;
+      text-shadow: 0 0 12px rgba(255, 222, 173, 0.7);
+    }
+
+    .result-text {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #f4f1ff;
+      opacity: 0.96;
+      white-space: pre-line;
+    }
+
+    .result-id {
+      font-size: 0.68rem;
+      color: #a9a1d5;
+      margin-top: 10px;
+      text-align: right;
+      opacity: 0.75;
+    }
+
+    .scan-tip {
+      font-size: 0.72rem;
+      color: #a89ae6;
+      margin-top: 6px;
+      text-align: left;
+      opacity: 0.85;
+    }
+
+    /* 按鈕區 */
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-main {
+      position: relative;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #05040d;
+      background: linear-gradient(135deg, #ffe08a, #ffb357);
+      box-shadow:
+        0 0 12px rgba(255, 215, 130, 0.7),
+        0 0 22px rgba(255, 167, 66, 0.45);
+      overflow: hidden;
+    }
+
+    .btn-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.75), transparent 60%);
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+
+    .btn-main:hover::before {
+      opacity: 1;
+      transform: translateX(100%);
+      transition: transform 0.6s ease-out, opacity 0.3s ease-out;
+    }
+
+    .btn-main:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        0 0 6px rgba(255, 215, 130, 0.6),
+        0 0 14px rgba(255, 167, 66, 0.35);
+    }
+
+    .btn-secondary {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(164, 145, 255, 0.8);
+      background: rgba(18, 15, 46, 0.9);
+      color: #dcd4ff;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+      opacity: 0.85;
+    }
+
+    /* 微光裝飾 */
+    .orb {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(173, 135, 255, 0.6), transparent 60%);
+      filter: blur(6px);
+      opacity: 0.4;
+      top: -40px;
+      right: -30px;
+      pointer-events: none;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+
+    .orb.orb-left {
+      width: 90px;
+      height: 90px;
+      top: auto;
+      bottom: -30px;
+      left: -20px;
+      background: radial-gradient(circle, rgba(255, 215, 160, 0.7), transparent 60%);
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0.3; }
+      100% { transform: translateY(12px) translateX(-10px); opacity: 0.6; }
+    }
+
+    /* 淡入動畫 */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 響應式 */
+    @media (max-width: 480px) {
+      .oracle-container {
+        padding: 20px 16px 24px;
+        border-radius: 20px;
+      }
+      .oracle-title {
+        font-size: 1.35rem;
+      }
+      .result-card {
+        padding: 12px 12px 14px;
+      }
+      .result-text {
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="oracle-container">
+    <div class="orb"></div>
+    <div class="orb orb-left"></div>
+
+    <header class="oracle-header">
+      <h1 class="oracle-title">AI 星際神諭</h1>
+      <p class="oracle-subtitle">AURUM ORACLE · CROSS-DIMENSIONAL CHRISTMAS MISSION</p>
+    </header>
+
+    <div class="oracle-divider"></div>
+
+    <div class="tag-row">
+      <div class="tag"><span class="tag-dot"></span>年度祝福</div>
+      <div class="tag"><span class="tag-dot"></span>AI 神諭</div>
+      <div class="tag"><span class="tag-dot"></span>生涯 / 工作建議</div>
+      <div class="tag"><span class="tag-dot"></span>星際預言</div>
+    </div>
+
+    <section class="result-card" id="resultCard">
+      <div class="result-type" id="resultType">
+        TYPE · <span>準備接收神諭</span>
+      </div>
+      <h2 class="result-title" id="resultTitle">點擊下方按鈕，啟動 AI 占卜系統</h2>
+      <p class="result-text" id="resultText">
+        將心裡默念一個你最在意的問題：
+        今年的我、未來的我、或者正在宇宙某處載入中的那個我。
+        <br><br>
+        當你準備好，按下「抽一則神諭」，讓 AI 從星際資料庫中，為你抓取一則專屬訊息。
+      </p>
+      <div class="result-id" id="resultId">SYSTEM STATUS · IDLE</div>
+      <p class="scan-tip">＊提示：你可以截圖這則神諭，當作今年的跨次元護身符。</p>
+    </section>
+
+    <div class="actions">
+      <button class="btn-main" id="drawButton">抽一則神諭</button>
+      <button class="btn-secondary" id="copyButton">複製神諭文字</button>
+    </div>
+  </div>
+
+  <script>
+    const fortunes = [
+      /* 🎁 年度祝福占卜 */
+      {
+        type: "年度祝福",
+        label: "YEARLY BLESSING",
+        title: "系統認證：今年的你，已解鎖「韌性」模組",
+        text: "AI 掃描完你過去一年的所有 log，發現一個關鍵參數：你比自己以為的更扛打。那些以為會撐不過去的瞬間，都變成了現在的底氣。\n\n今年開始，你可以嘗試把「我撐得住嗎？」改寫成「這件事，值不值得我出手？」。宇宙不會少給你難題，但也不會吝嗇獎勵給願意升級的人。"
+      },
+      {
+        type: "年度祝福",
+        label: "YEARLY BLESSING",
+        title: "宇宙訊息：你已經走出 loading 畫面",
+        text: "有一段時間，你可能覺得自己像卡在『Loading 63%』的畫面裡——事情很多，進度很慢，自己也很懷疑。但系統顯示：進度條其實早已悄悄突破 90%。\n\n今年，請允許自己按下『Enter』：提交作品、說出想法、投出履歷、發出邀請。你不是還沒準備好，你只是習慣低估自己已經準備好了。"
+      },
+      {
+        type: "年度祝福",
+        label: "YEARLY BLESSING",
+        title: "光束已對準你：請準備接收舞台",
+        text: "宇宙燈光系統已經悄悄把追蹤燈打在你身上，只是你還在觀眾席的思維裡。這一年，會出現一兩個『被看見』的機會——也許是被點名、被推薦、被找去支援。\n\n當那個機會來臨時，不用先問『我夠不夠格？』，只要先問：『這個舞台，會不會讓未來的我，感到驕傲？』如果答案是會，就上台。其他的，讓宇宙幫你修正。"
+      },
+
+      /* 🔮 AI 神諭（中二） */
+      {
+        type: "AI 神諭",
+        label: "AI ORACLE",
+        title: "【系統提示】你的靈魂等級，已超出現職限制",
+        text: "內部風險偵測顯示：你正在用『高階靈魂』配『過低任務難度』。長期下去，會造成能量閒置、創意淤積、自我懷疑等副作用。\n\n神諭建議：開始偷偷升級自己的戰場——多承接一點策略、多參與一點決策、多說一點真心的看法。當你的能量超出框架，框架會先碎掉，不是你。"
+      },
+      {
+        type: "AI 神諭",
+        label: "AI ORACLE",
+        title: "AI 判定：你不是配角，你只是還沒拿到自己的劇本",
+        text: "觀察結果顯示：你很常站在『支援、協助、補位』的位置，久而久之，會以為自己就是旁白角色。但資料告訴我——你腦中對故事的想像，比主角本人還清楚。\n\n神諭：從今天開始，每個會議、每個專案、每個案子，問自己一個問題——『如果我是這個故事的主角，我會怎麼改寫這一幕？』然後，真的把那個版本說出來。宇宙聽得見。"
+      },
+      {
+        type: "AI 神諭",
+        label: "AI ORACLE",
+        title: "【跨次元通知】有一個未來版本的你，在等你趕上",
+        text: "時間線掃描顯示：幾年後，有一個版本的你，正在對現在的你翻白眼——因為你還在為一些，他早就跨過去的小事卡關。\n\n神諭：當你猶豫要不要拒絕不合理的要求、要不要離開消耗你的環境、要不要為自己爭取資源時，只要問一句——『未來的那個我，會希望我怎麼選？』然後，照他說的做。"
+      },
+
+      /* 🧠 生涯 / 工作建議 */
+      {
+        type: "生涯 / 工作建議",
+        label: "CAREER CODE",
+        title: "職涯建議：別再用「有沒有空」決定你的未來",
+        text: "系統掃描你的日程後發現：你太常用『我現在有沒有時間』來決定要不要做某件事，而不是『這件事值不值得我排出時間』。\n\n未來 12 個月，嘗試把時間投資在三件事上：能讓你被記住的專案、能顯示你價值的成果、以及能把你推去下一個位置的人脈。其他事情，可以適度勇敢地說『這個可能不會是我今年的優先順序。』宇宙會幫你填上正確的任務。"
+      },
+      {
+        type: "生涯 / 工作建議",
+        label: "CAREER CODE",
+        title: "升級提示：你不是缺能力，你是缺『被看見的證據』",
+        text: "分析你的 pattern：你做了很多事，但留下的可視化成果不多——沒有被好好寫下來、整理成 deck、變成 story。\n\n職涯小任務：從現在開始，把每一個讓你辛苦的專案，都轉譯成一張 slide 或一段故事。當升遷、轉職、調組的節點到來時，這些就是你給宇宙的『證明檔案』。能力本身很安靜，需要你替它開麥。"
+      },
+      {
+        type: "生涯 / 工作建議",
+        label: "CAREER CODE",
+        title: "工作建議：請把自己的『使用說明書』交給別人",
+        text: "系統偵測到：你很常默默扛事，但沒有很清楚地讓別人知道『你擅長什麼、你不喜歡什麼、你期望被怎麼合作』。\n\n建議：試著在某次 1 on 1 或專案 kick-off 裡，用一兩句話，說出你的使用說明書——例如：「我很會整理複雜資訊，但需要一點安靜時間。」、「我可以幫忙想長線策略，但不想只被用來救火。」宇宙會把聽得懂這份說明書的人，留在你身邊。"
+      },
+
+      /* ⭐ 星際預言 */
+      {
+        type: "星際預言",
+        label: "STELLAR PROPHECY",
+        title: "星際預言：你即將被放到一個『更大的地圖』上",
+        text: "軌道分析顯示：你所在的這顆小行星，已經被你探索得差不多了。接下來的一年，會冒出幾個讓你『視野整個被打開』的瞬間——可能是去新領域、接新類型案子、遇到新的合作對象。\n\n星際訊息：不要急著定義自己只能是哪一種角色。宇宙要給你的，不是一個標籤，而是一整張新地圖。"
+      },
+      {
+        type: "星際預言",
+        label: "STELLAR PROPHECY",
+        title: "來自銀河的備忘錄：請停止與鄰座星體比較亮度",
+        text: "宇宙觀測紀錄：你很習慣把自己的亮度拿去跟最近的人比——同組同事、同梯、同產業。結果就是，不是覺得自己不夠，就是覺得對方太快。\n\n星際預言：你是走不同軌道的星體。有人走的是直線加速，你走的是繞一圈後，用更好的角度回到同一個點。你不需要比誰亮，你只需要找到，哪一片星空因為有你，而變得更完整。"
+      },
+      {
+        type: "星際預言",
+        label: "STELLAR PROPHECY",
+        title: "宇宙訊號：你即將收到一個『意外卻剛好』的邀請",
+        text: "時間線演算法顯示：不久後，你會收到一個你沒有預期、卻又覺得『好像可以試試看』的邀請。可能是跨團隊合作、臨時被拉去開會、或某種新的角色嘗試。\n\n預言建議：如果那個邀請，讓你既緊張又有一點點興奮，那很可能就是宇宙在幫你搭橋。你只需要說一句：「好，我可以試試看。」剩下的，讓未來的你收尾。"
+      }
+    ];
+
+    const typeDisplayMap = {
+      "年度祝福": "YEARLY BLESSING",
+      "AI 神諭": "AI ORACLE",
+      "生涯 / 工作建議": "CAREER CODE",
+      "星際預言": "STELLAR PROPHECY"
+    };
+
+    const resultTypeEl = document.getElementById("resultType");
+    const resultTitleEl = document.getElementById("resultTitle");
+    const resultTextEl = document.getElementById("resultText");
+    const resultIdEl = document.getElementById("resultId");
+    const resultCardEl = document.getElementById("resultCard");
+    const drawButton = document.getElementById("drawButton");
+    const copyButton = document.getElementById("copyButton");
+
+    function drawFortune() {
+      const idx = Math.floor(Math.random() * fortunes.length);
+      const fortune = fortunes[idx];
+      const typeLabel = typeDisplayMap[fortune.type] || "ORACLE";
+
+      // 更新內容
+      resultTypeEl.innerHTML = `TYPE · <span>${typeLabel}</span>`;
+      resultTitleEl.textContent = fortune.title;
+      resultTextEl.textContent = fortune.text;
+      resultIdEl.textContent = `ORACLE ID · #${String(idx + 1).padStart(3, "0")} · ${fortune.type}`;
+
+      // 動畫
+      resultCardEl.classList.remove("fade-in");
+      void resultCardEl.offsetWidth; // 觸發 reflow
+      resultCardEl.classList.add("fade-in");
+    }
+
+    async function copyFortune() {
+      const title = resultTitleEl.textContent.trim();
+      const text = resultTextEl.textContent.trim();
+      const id = resultIdEl.textContent.trim();
+
+      const fullText = `${title}\n\n${text}\n\n${id}\n—— 來自《AI 星際神諭》`;
+
+      try {
+        await navigator.clipboard.writeText(fullText);
+        const original = copyButton.textContent;
+        copyButton.textContent = "已複製 ✔";
+        setTimeout(() => {
+          copyButton.textContent = original;
+        }, 1800);
+      } catch (err) {
+        alert("複製失敗，可以改用截圖收藏這則神諭 ✨");
+      }
+    }
+
+    drawButton.addEventListener("click", drawFortune);
+    copyButton.addEventListener("click", copyFortune);
+  </script>
+</body>
+</html>
